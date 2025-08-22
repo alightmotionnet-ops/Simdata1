@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Data Lookup</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --dark-bg: #0a0e17;
+            --card-bg: #131822;
+            --accent: #6a7fdb;
+            --accent-green: #3cba9f;
+            --text-primary: #e6e9f0;
+            --text-secondary: #8a93aa;
+            --error: #ff6b6b;
+            --success: #3cba9f;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(106, 127, 219, 0.1), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(60, 186, 159, 0.1), transparent 25%);
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            margin-bottom: 20px;
+            border: 1px solid #2a3142;
+            animation: cardEntrance 0.5s ease-out forwards;
+        }
+        
+        @keyframes cardEntrance {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 26px;
+            margin-bottom: 20px;
+            color: var(--accent);
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .logo span {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #2a3142;
+            background-color: #0d111f;
+            color: var(--text-primary);
+            border-radius: 6px;
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(106, 127, 219, 0.3);
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-green));
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        
+        .error-message {
+            background-color: rgba(255, 107, 107, 0.1);
+            border: 1px solid var(--error);
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 15px;
+            color: var(--error);
+            text-align: center;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .success-message {
+            background-color: rgba(60, 186, 159, 0.1);
+            border: 1px solid var(--success);
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 15px;
+            color: var(--success);
+            text-align: center;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .whatsapp-button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+            padding: 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        
+        .whatsapp-button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        
+        .whatsapp-button i {
+            margin-right: 8px;
+            font-size: 18px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .developer {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-top: 25px;
+            font-size: 14px;
+        }
+        
+        .developer span {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        
+        .results-container {
+            max-height: 220px;
+            overflow-y: auto;
+            margin-top: 15px;
+            border: 1px solid #2a3142;
+            border-radius: 6px;
+            padding: 8px;
+            background-color: rgba(13, 17, 31, 0.5);
+        }
+        
+        .result-item {
+            padding: 10px;
+            border-bottom: 1px solid #2a3142;
+            animation: slideIn 0.3s ease-out forwards;
+            opacity: 0;
+            transform: translateY(5px);
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-field {
+            display: flex;
+            margin-bottom: 5px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        
+        .field-name {
+            font-weight: 600;
+            color: var(--accent);
+            min-width: 60px;
+        }
+        
+        .field-value {
+            color: var(--text-primary);
+            word-break: break-word;
+            flex: 1;
+        }
+        
+        .back-button {
+            background: #2a3142;
+            margin-top: 15px;
+        }
+        
+        .loading-dots {
+            display: inline-block;
+            margin-left: 5px;
+        }
+        
+        .loading-dots span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin: 0 2px;
+            animation: bounce 1.5s infinite ease-in-out;
+        }
+        
+        .loading-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .loading-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        
+        .compact-data {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            font-size: 13px;
+        }
+        
+        .data-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .data-label {
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+        
+        .data-value {
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Page -->
+        <div id="loginPage">
+            <div class="logo">
+                <span>SecureData</span>
+            </div>
+            
+            <div class="card">
+                <h1>Login Required</h1>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="gfName">Enter Your GF's Name</label>
+                        <input type="text" id="gfName" placeholder="Enter name here" required>
+                    </div>
+                    
+                    <button type="submit">Access System</button>
+                </form>
+                
+                <div class="error-message" id="loginError">
+                    <i class="fas fa-exclamation-circle"></i> Wrong name! "Sahi name btao koi or nahi dekhega"
+                </div>
+            </div>
+            
+            <a href="https://chat.whatsapp.com/LoafyPWMGOv88oElxdwOB8" target="_blank" class="whatsapp-button">
+                <i class="fab fa-whatsapp"></i> Join Our WhatsApp Group
+            </a>
+            
+            <p class="developer">Developed by <span>Haroon</span></p>
+        </div>
+        
+        <!-- Main App Page -->
+        <div id="appPage" class="hidden">
+            <div class="logo">
+                <span>SecureData</span>
+            </div>
+            
+            <div class="card">
+                <h1>Data Lookup System</h1>
+                
+                <form id="searchForm">
+                    <div class="form-group">
+                        <label for="searchInput">Enter Mobile Number</label>
+                        <input type="text" id="searchInput" placeholder="e.g. 03025858359" required>
+                    </div>
+                    
+                    <button type="submit">Search Database</button>
+                </form>
+                
+                <div class="error-message" id="searchError">
+                    <i class="fas fa-exclamation-circle"></i> <span id="errorText"></span>
+                </div>
+                
+                <div class="success-message" id="searchSuccess">
+                    <i class="fas fa-check-circle"></i> <span id="successText"></span>
+                </div>
+                
+                <div id="resultsContainer" class="hidden">
+                    <h2 style="margin: 15px 0; text-align: center; color: var(--accent); font-size: 18px;">Search Results</h2>
+                    
+                    <div class="results-container" id="resultsBody">
+                        <!-- Results will be inserted here -->
+                    </div>
+                    
+                    <button class="back-button" id="backButton">New Search</button>
+                </div>
+            </div>
+            
+            <a href="https://chat.whatsapp.com/LoafyPWMGOv88oElxdwOB8" target="_blank" class="whatsapp-button">
+                <i class="fab fa-whatsapp"></i> Join Our WhatsApp Group
+            </a>
+            
+            <p class="developer">Developed by <span>Haroon</span></p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginPage = document.getElementById('loginPage');
+            const appPage = document.getElementById('appPage');
+            const loginForm = document.getElementById('loginForm');
+            const gfNameInput = document.getElementById('gfName');
+            const loginError = document.getElementById('loginError');
+            const searchForm = document.getElementById('searchForm');
+            const searchInput = document.getElementById('searchInput');
+            const searchError = document.getElementById('searchError');
+            const searchSuccess = document.getElementById('searchSuccess');
+            const errorText = document.getElementById('errorText');
+            const successText = document.getElementById('successText');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const resultsBody = document.getElementById('resultsBody');
+            const backButton = document.getElementById('backButton');
+            
+            let loginAttempts = 0;
+            const requiredName = "Sarah"; // Change this to whatever name you want
+            
+            // Login form submission
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const enteredName = gfNameInput.value.trim();
+                
+                if (loginAttempts === 0) {
+                    // First attempt - check for specific name
+                    if (enteredName.toLowerCase() === requiredName.toLowerCase()) {
+                        // Correct name on first try
+                        loginToApp();
+                    } else {
+                        // Wrong name on first try
+                        loginError.style.display = 'block';
+                        loginAttempts++;
+                    }
+                } else {
+                    // Second attempt - accept any name
+                    loginToApp();
+                }
+            });
+            
+            function loginToApp() {
+                loginPage.classList.add('hidden');
+                appPage.classList.remove('hidden');
+            }
+            
+            // Search form submission
+            searchForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const searchValue = searchInput.value.trim();
+                
+                if (!searchValue) {
+                    showSearchError('Please enter a mobile number to search.');
+                    return;
+                }
+                
+                // Validate input (basic number validation)
+                if (!/^[0-9+]{5,15}$/.test(searchValue)) {
+                    showSearchError('Please enter a valid mobile number.');
+                    return;
+                }
+                
+                // Clear previous results and messages
+                resultsContainer.classList.add('hidden');
+                searchError.style.display = 'none';
+                searchSuccess.style.display = 'none';
+                
+                // Fetch data from API
+                fetchData(searchValue);
+            });
+            
+            // Back button click
+            backButton.addEventListener('click', function() {
+                resultsContainer.classList.add('hidden');
+                searchInput.value = '';
+                searchSuccess.style.display = 'none';
+            });
+            
+            function fetchData(number) {
+                const apiUrl = `https://famofcfallxd.serv00.net/apis/famdata.php?num=${number}`;
+                
+                // Show loading state
+                successText.textContent = 'Searching database';
+                const loadingDots = document.createElement('span');
+                loadingDots.className = 'loading-dots';
+                loadingDots.innerHTML = '<span></span><span></span><span></span>';
+                successText.appendChild(loadingDots);
+                searchSuccess.style.display = 'block';
+                
+                // Using a CORS proxy
+                const proxyUrl = 'https://corsproxy.io/?';
+                const url = proxyUrl + encodeURIComponent(apiUrl);
+                
+                fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Remove loading dots
+                    successText.textContent = '';
+                    processData(data);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showSearchError('Unable to fetch data. Please try again later.');
+                    searchSuccess.style.display = 'none';
+                });
+            }
+            
+            function processData(data) {
+                if (data.status === 'success' && data.data && data.data.length > 0) {
+                    showSearchSuccess(`Found ${data.data.length} record(s)`);
+                    displayResults(data.data);
+                } else {
+                    showSearchError('No results found for this number.');
+                    searchSuccess.style.display = 'none';
+                }
+            }
+            
+            function displayResults(data) {
+                // Clear previous results
+                resultsBody.innerHTML = '';
+                
+                // Add data to container with animation delays
+                data.forEach((item, index) => {
+                    const resultItem = document.createElement('div');
+                    resultItem.className = 'result-item';
+                    resultItem.style.animationDelay = `${index * 0.1}s`;
+                    
+                    // Compact data display using grid
+                    resultItem.innerHTML = `
+                        <div class="compact-data">
+                            <div class="data-item">
+                                <span class="data-label">Name:</span>
+                                <span class="data-value">${item.Name || 'N/A'}</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="data-label">Mobile:</span>
+                                <span class="data-value">${item.Mobile || 'N/A'}</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="data-label">Country:</span>
+                                <span class="data-value">${item.Country || 'N/A'}</span>
+                            </div>
+                            <div class="data-item">
+                                <span class="data-label">CNIC:</span>
+                                <span class="data-value">${item.CNIC || 'N/A'}</span>
+                            </div>
+                            <div class="data-item" style="grid-column: 1 / -1;">
+                                <span class="data-label">Address:</span>
+                                <span class="data-value">${item.Address || 'N/A'}</span>
+                            </div>
+                        </div>
+                    `;
+                    
+                    resultsBody.appendChild(resultItem);
+                });
+                
+                // Show results container
+                resultsContainer.classList.remove('hidden');
+            }
+            
+            function showSearchError(message) {
+                errorText.textContent = message;
+                searchError.style.display = 'block';
+            }
+            
+            function showSearchSuccess(message) {
+                successText.textContent = message;
+                searchSuccess.style.display = 'block';
+                
+                // Auto hide success message after 3 seconds
+                setTimeout(() => {
+                    searchSuccess.style.display = 'none';
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+                      </html>
